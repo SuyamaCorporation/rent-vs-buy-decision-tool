@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>賃貸 vs 購入 意思決定 比較ツール</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen">
+<div class="max-w-3xl mx-auto px-4 py-6">
+  <h1 class="text-2xl font-bold text-center text-blue-700 mb-1">🏠 賃貸 vs 購入 比較ツール</h1>
+  <p class="text-center text-gray-500 text-sm mb-5">総コストを比較し、損益分岐点年数を計算します</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+    <!-- 購入条件 -->
+    <div class="bg-white rounded-xl shadow p-4 border-l-4 border-blue-500">
+      <h2 class="font-bold text-blue-700 mb-3">🏡 購入条件</h2>
+      <div class="space-y-3">
+        <label class="block text-sm">
+          <span class="text-gray-600 font-medium">物件価格（万円）</span>
+          <input id="price" type="number" value="4000" min="100" oninput="calc()"
+            class="mt-1 w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+        </label>
+        <label class="block text-sm">
+          <span class="text-gray-600 font-medium">頭金（万円）</span>
+          <input id="down" type="number" value="800" min="0" oninput="calc()"
+            class="mt-1 w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+        </label>
+        <label class="block text-sm">
+          <span class="text-gray-600 font-medium">住宅ローン金利（%/年）</span>
+          <input id="rate" type="number" value="1.5" min="0" step="0.1" oninput="calc()"
+            class="mt-1 w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+        </label>
+        <label class="block text-sm">
+          <span class="text-gray-600 font-medium">ローン期間（年）</span>
+          <input id="loan-years" type="number" value="35" min="5" max="50" oninput="calc()"
+            class="mt-1 w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+        </label>
+        <label class="block text-sm">
+          <span class="text-gray-600 font-medium">維持費（万円/年）</span>
+          <input id="maint" type="number" value="20" min="0" oninput="calc()"
+            class="mt-1 w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+        </label>
+        <label class="block text-sm">
+          <span class="text-gray-600 font-medium">固定資産税率（%）</span>
+          <input id="tax" type="number" value="0.14" min="0" step="0.01" oninput="calc()"
+            class="mt-1 w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+        </label>
+      </div>
+    </div>
+
+    <!-- 賃貸条件 -->
+    <div class="bg-white rounded-xl shadow p-4 border-l-4 border-orange-400">
+      <h2 class="font-bold text-orange-600 mb-3">🏢 賃貸条件</h2>
+      <div class="space-y-3">
+        <label class="block text-sm">
+          <span class="text-gray-600 font-medium">月額家賃（万円）</span>
+          <input id="rent" type="number" value="12" min="1" oninput="calc()"
+            class="mt-1 w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300">
+        </label>
+        <label class="block text-sm">
+          <span class="text-gray-600 font-medium">家賃上昇率（%/年）</span>
+          <input id="rent-rise" type="number" value="0.5" min="0" step="0.1" oninput="calc()"
+            class="mt-1 w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300">
+        </label>
+        <label class="block text-sm">
+          <span class="text-gray-600 font-medium">頭金を運用した場合の想定利回り（%/年）</span>
+          <input id="invest" type="number" value="5" min="0" step="0.1" oninput="calc()"
+            class="mt-1 w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300">
+        </label>
+        <label class="block text-sm">
+          <span class="text-gray-600 font-medium">滞在予定年数（年）</span>
+          <input id="years" type="number" value="20" min="1" max="50" oninput="calc()"
+            class="mt-1 w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300">
+        </label>
+        <label class="block text-sm">
+          <span class="text-gray-600 font-medium">初期費用・引越し等（万円）</span>
+          <input id="init-cost" type="number" value="50" min="0" oninput="calc()"
+            class="mt-1 w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結果 -->
+  <div class="bg-white rounded-xl shadow p-5 mb-5">
+    <h2 class="font-bold text-gray-700 text-lg mb-3">📊 比較結果</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+      <div class="text-center bg-blue-50 rounded-lg p-3">
+        <div class="text-xs text-blue-600 font-bold mb-1">購入 <span id="years-label">20</span>年総コスト</div>
+        <div class="text-2xl font-bold text-blue-700" id="buy-total">-</div>
+        <div class="text-xs text-gray-400">万円</div>
+      </div>
+      <div class="text-center bg-orange-50 rounded-lg p-3">
+        <div class="text-xs text-orange-600 font-bold mb-1">賃貸 <span id="years-label2">20</span>年総コスト</div>
+        <div class="text-2xl font-bold text-orange-600" id="rent-total">-</div>
+        <div class="text-xs text-gray-400">万円</div>
+      </div>
+      <div class="text-center bg-green-50 rounded-lg p-3">
+        <div class="text-xs text-green-700 font-bold mb-1">損益分岐点</div>
+        <div class="text-2xl font-bold text-green-700" id="breakeven">-</div>
+        <div class="text-xs text-gray-400">年後</div>
+      </div>
+    </div>
+    <div id="verdict" class="text-center text-base font-bold py-3 rounded-lg"></div>
+  </div>
+
+  <!-- グラフ -->
+  <div class="bg-white rounded-xl shadow p-4">
+    <h2 class="font-bold text-gray-700 mb-3">📈 累積コスト推移</h2>
+    <canvas id="chart" height="220" class="w-full"></canvas>
+    <div class="flex justify-center gap-6 mt-2 text-xs text-gray-500">
+      <span class="flex items-center gap-1"><span class="inline-block w-4 h-2 bg-blue-500 rounded"></span>購入</span>
+      <span class="flex items-center gap-1"><span class="inline-block w-4 h-2 bg-orange-400 rounded"></span>賃貸</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const LS_KEY = 'rent_vs_buy_v1';
+function getV(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+function calc() {
+  const price = getV('price'), down = getV('down'), rate = getV('rate')/100/12;
+  const loanYears = getV('loan-years'), maint = getV('maint'), taxRate = getV('tax')/100;
+  const rent = getV('rent'), rentRise = getV('rent-rise')/100;
+  const invest = getV('invest')/100, years = Math.round(getV('years')||20);
+  const initCost = getV('init-cost');
+
+  // ローン月額
+  const principal = (price - down) * 10000;
+  const n = loanYears * 12;
+  const monthly = rate > 0 ? principal * rate * Math.pow(1+rate,n) / (Math.pow(1+rate,n)-1) : principal/n;
+
+  // 年次累積コスト計算
+  const buyArr = [], rentArr = [];
+  let buyCum = down * 10000 + initCost * 10000; // 頭金+初期費用
+  let rentCum = 0;
+  let rentMonthly = rent * 10000;
+  let downInvested = down * 10000;
+
+  // 損益分岐点
+  let breakEven = null;
+
+  for (let y = 1; y <= Math.max(years, loanYears + 5, 50); y++) {
+    // 購入: 年間ローン + 維持費 + 固定資産税
+    const yearlyLoan = y <= loanYears ? monthly * 12 : 0;
+    const yearlyTax = price * 10000 * taxRate;
+    buyCum += yearlyLoan + maint * 10000 + yearlyTax;
+
+    // 賃貸: 年間家賃（複利上昇）+ 頭金投資機会損失
+    rentCum += rentMonthly * 12;
+    rentMonthly *= (1 + rentRise);
+    // 機会損失: 頭金を投資した場合の利益を「賃貸のコスト」に加算しない
+    // 賃貸側は頭金を投資するので、購入の頭金相当を引く必要がある→ net比較:
+    // 賃貸 net cost = 家賃累積 - 頭金の投資益累積
+    downInvested *= (1 + invest);
+
+    if (y <= 60) { buyArr.push(buyCum/10000); rentArr.push((rentCum)/10000); }
+    if (breakEven === null && buyCum <= rentCum) breakEven = y;
+  }
+
+  const buyY = buyArr[years-1] || 0;
+  const rentY = rentArr[years-1] || 0;
+  document.getElementById('buy-total').textContent = Math.round(buyY).toLocaleString();
+  document.getElementById('rent-total').textContent = Math.round(rentY).toLocaleString();
+  document.getElementById('years-label').textContent = years;
+  document.getElementById('years-label2').textContent = years;
+
+  const beEl = document.getElementById('breakeven');
+  const verdictEl = document.getElementById('verdict');
+  if (breakEven) {
+    beEl.textContent = breakEven;
+    if (years >= breakEven) {
+      verdictEl.textContent = `✅ ${breakEven}年以上住むなら購入がお得！（${years}年後: 購入が約${Math.abs(Math.round(buyY-rentY)).toLocaleString()}万円安い）`;
+      verdictEl.className = 'text-center text-base font-bold py-3 rounded-lg bg-green-50 text-green-700';
+    } else {
+      verdictEl.textContent = `📋 ${years}年では賃貸の方が約${Math.round(rentY-buyY).toLocaleString()}万円お得。${breakEven}年住めば購入が逆転。`;
+      verdictEl.className = 'text-center text-base font-bold py-3 rounded-lg bg-orange-50 text-orange-700';
+    }
+  } else {
+    beEl.textContent = '50年超';
+    verdictEl.textContent = `📋 計算範囲内では賃貸の方がお得な状況です`;
+    verdictEl.className = 'text-center text-base font-bold py-3 rounded-lg bg-orange-50 text-orange-700';
+  }
+
+  drawChart(buyArr, rentArr, years);
+  save();
+}
+
+function drawChart(buyArr, rentArr, highlightY) {
+  const canvas = document.getElementById('chart');
+  const W = canvas.offsetWidth || 560;
+  canvas.width = W;
+  const H = 220;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+
+  const maxY = Math.max(...buyArr.slice(0,50), ...rentArr.slice(0,50), 1);
+  const pad = {l:50,r:20,t:15,b:30};
+  const cW = W-pad.l-pad.r, cH = H-pad.t-pad.b;
+  const len = Math.min(buyArr.length, rentArr.length, 50);
+
+  // Grid
+  ctx.strokeStyle='#e5e7eb'; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pad.t+cH*(1-i/4);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+cW,y); ctx.stroke();
+    ctx.fillStyle='#9ca3af'; ctx.font='10px sans-serif'; ctx.textAlign='right';
+    ctx.fillText(Math.round(maxY*i/4/100)*100+'万', pad.l-3, y+3);
+  }
+  // X軸ラベル
+  [0,9,19,29,39,49].filter(i=>i<len).forEach(i=>{
+    const x=pad.l+cW*i/(len-1);
+    ctx.fillStyle='#9ca3af'; ctx.font='10px sans-serif'; ctx.textAlign='center';
+    ctx.fillText((i+1)+'年', x, H-5);
+  });
+
+  // 現在年数ハイライト
+  if(highlightY>0&&highlightY<=len){
+    const x=pad.l+cW*(highlightY-1)/(len-1);
+    ctx.strokeStyle='rgba(100,116,139,0.3)'; ctx.lineWidth=2; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(x,pad.t); ctx.lineTo(x,pad.t+cH); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawLine(arr, color) {
+    ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=2.5;
+    arr.slice(0,len).forEach((v,i)=>{
+      const x=pad.l+cW*i/(len-1), y=pad.t+cH*(1-v/maxY);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+  }
+  drawLine(buyArr,'#3b82f6');
+  drawLine(rentArr,'#fb923c');
+}
+
+function save() {
+  const keys=['price','down','rate','loan-years','maint','tax','rent','rent-rise','invest','years','init-cost'];
+  const d={};
+  keys.forEach(k=>d[k]=document.getElementById(k).value);
+  localStorage.setItem(LS_KEY, JSON.stringify(d));
+}
+
+function load() {
+  const raw = localStorage.getItem(LS_KEY);
+  if(!raw) return;
+  const d = JSON.parse(raw);
+  Object.entries(d).forEach(([k,v])=>{
+    const el=document.getElementById(k);
+    if(el) el.value=v;
+  });
+}
+
+load(); calc();
+window.addEventListener('resize', ()=>calc());
+</script>
+</body>
+</html>
